@@ -10,67 +10,108 @@ document.addEventListener("DOMContentLoaded", function () {
 
 // On a plain click, peels the sticker image off from the bottom-right corner (Peel.js), leaves
 // a dashed empty slot in the image's shape (outline traced with d3-contour), then follows the
-// link. Back navigation restores the sticker.
+// link. Back navigation restores the sticker. The outline is traced ahead of time, when the
+// page is idle and again on hover, so the peel starts on the click itself.
 (function () {
   var DURATION = 1000;
+  var RIM = 2;
+  var PAD = 6;
+  var cache = new WeakMap();
 
-  function easeInOut(t) {
-    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  function easeOut(t) {
+    return 1 - (1 - t) * (1 - t);
   }
 
-  // Returns an SVG path of the image outline, grown by `rim` px, in a (w + 2 * pad)-wide frame.
-  function outlinePath(img, w, h, rim, pad) {
-    var cw = w + 2 * pad;
-    var ch = h + 2 * pad;
+  function ringArea(ring) {
+    var sum = 0;
+    for (var k = 0, n = ring.length; k < n; k++) {
+      var p = ring[k];
+      var q = ring[(k + 1) % n];
+      sum += p[0] * q[1] - q[0] * p[1];
+    }
+    return Math.abs(sum / 2);
+  }
+
+  // Traces the image outline (grown by RIM px). Returns the slot markup and a sample of the
+  // shape's pixels, in image coordinates.
+  function trace(img, w, h) {
+    var cw = w + 2 * PAD;
+    var ch = h + 2 * PAD;
     var canvas = document.createElement("canvas");
     canvas.width = cw;
     canvas.height = ch;
     var ctx = canvas.getContext("2d");
     for (var i = 0; i < 16; i++) {
       var a = (i / 16) * 2 * Math.PI;
-      ctx.drawImage(img, pad + rim * Math.cos(a), pad + rim * Math.sin(a), w, h);
+      ctx.drawImage(img, PAD + RIM * Math.cos(a), PAD + RIM * Math.sin(a), w, h);
     }
     var data = ctx.getImageData(0, 0, cw, ch).data;
     var alpha = new Float64Array(cw * ch);
     for (var j = 0; j < alpha.length; j++) alpha[j] = data[j * 4 + 3] / 255;
     d3.blur2({ data: alpha, width: cw, height: ch }, 1.5);
 
-    function area(ring) {
-      var sum = 0;
-      for (var k = 0, n = ring.length; k < n; k++) {
-        var p = ring[k];
-        var q = ring[(k + 1) % n];
-        sum += p[0] * q[1] - q[0] * p[1];
+    var pixels = [];
+    for (var y = 0; y < ch; y += 2) {
+      for (var x = 0; x < cw; x += 2) {
+        if (alpha[y * cw + x] > 0.5) pixels.push([x - PAD, y - PAD]);
       }
-      return Math.abs(sum / 2);
     }
 
     var shape = d3.contours().size([cw, ch]).thresholds([0.5])(alpha)[0];
-    return shape.coordinates
+    var d = shape.coordinates
       .map(function (polygon) { return polygon[0]; })
-      .filter(function (ring) { return area(ring) > 40; })
+      .filter(function (ring) { return ringArea(ring) > 40; })
       .map(function (ring) {
         return "M" + ring.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join("L") + "Z";
       })
       .join("");
+    var slot = '<svg class="sticker-slot" width="' + cw + '" height="' + ch + '" style="left:' + -PAD
+      + "px;top:" + -PAD + 'px" aria-hidden="true"><path d="' + d + '"/></svg>';
+    return { slot: slot, pixels: pixels };
   }
 
-  // Dashed empty slot in the image's shape, like the "Coming soon" placeholders.
-  function buildSlot(img, w, h) {
-    var rim = 2;
-    var pad = 6;
-    try {
-      var d = outlinePath(img, w, h, rim, pad);
-      return '<svg class="sticker-slot" width="' + (w + 2 * pad) + '" height="' + (h + 2 * pad)
-        + '" style="left:' + -pad + "px;top:" + -pad + 'px" aria-hidden="true"><path d="' + d + '"/></svg>';
-    } catch (error) {
-      return '<span class="sticker-slot-fill"></span>';
-    }
-  }
-
-  function buildPeel(link, img) {
+  // Returns the traced outline for the link's image at its current size, tracing if needed.
+  function prepare(link) {
+    var img = link.querySelector(".sticker-img");
+    if (!img || !img.complete || !img.naturalWidth || typeof window.d3 !== "object") return null;
     var w = img.offsetWidth;
     var h = img.offsetHeight;
+    var entry = cache.get(link);
+    if (entry && entry.w === w && entry.h === h) return entry;
+    try {
+      entry = trace(img, w, h);
+    } catch (error) {
+      entry = { slot: '<span class="sticker-slot-fill"></span>', pixels: [] };
+    }
+    entry.w = w;
+    entry.h = h;
+    cache.set(link, entry);
+    return entry;
+  }
+
+  // First point in time along the peel path where the fold reaches the shape, so the
+  // animation skips the empty corner of the image box.
+  function startTime(peel, entry) {
+    var cx = entry.w;
+    var cy = entry.h;
+    var pixels = entry.pixels;
+    if (!pixels.length) return 0;
+    for (var t = 0; t < 1; t += 0.005) {
+      var p = peel.path.getPointForTime(t);
+      for (var i = 0; i < pixels.length; i++) {
+        var x = pixels[i][0];
+        var y = pixels[i][1];
+        var toCorner = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+        var toPeel = (x - p.x) * (x - p.x) + (y - p.y) * (y - p.y);
+        if (toCorner < toPeel) return Math.max(0, t - 0.01);
+      }
+    }
+    return 0;
+  }
+
+  function buildPeel(img, entry) {
+    var w = entry.w;
+    var h = entry.h;
     var box = document.createElement("span");
     box.className = "sticker-peel peel";
     box.style.width = w + "px";
@@ -84,7 +125,7 @@ document.addEventListener("DOMContentLoaded", function () {
     back.innerHTML = '<span class="sticker-backing"></span>';
     var bottom = document.createElement("span");
     bottom.className = "peel-bottom";
-    bottom.innerHTML = buildSlot(img, w, h);
+    bottom.innerHTML = entry.slot;
 
     img.parentNode.insertBefore(box, img);
     top.appendChild(img);
@@ -114,6 +155,28 @@ document.addEventListener("DOMContentLoaded", function () {
     link.classList.remove("is-peeling");
   }
 
+  function prepareWhenIdle(link) {
+    var img = link.querySelector(".sticker-img");
+    if (!img) return;
+    var run = function () {
+      var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 200); };
+      idle(function () { prepare(link); });
+    };
+    if (img.complete) run();
+    else img.addEventListener("load", run, { once: true });
+  }
+
+  window.addEventListener("load", function () {
+    document.querySelectorAll("a.sticker-collected").forEach(prepareWhenIdle);
+  });
+
+  ["pointerenter", "pointerdown", "focusin"].forEach(function (type) {
+    document.addEventListener(type, function (event) {
+      var link = event.target.closest && event.target.closest("a.sticker-collected");
+      if (link) prepare(link);
+    }, true);
+  });
+
   document.addEventListener("click", function (event) {
     var link = event.target.closest("a.sticker-collected");
     if (!link || event.defaultPrevented || event.button !== 0) return;
@@ -121,19 +184,24 @@ document.addEventListener("DOMContentLoaded", function () {
     if (link.target && link.target !== "_self") return;
     if (typeof window.Peel !== "function" || typeof window.d3 !== "object") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (link.classList.contains("is-peeling")) return;
     var img = link.querySelector(".sticker-img");
-    if (!img || !img.complete || link.classList.contains("is-peeling")) return;
+    var entry = prepare(link);
+    if (!entry) return;
 
     event.preventDefault();
     link.classList.add("is-peeling");
-    var peel = buildPeel(link, img);
+    var peel = buildPeel(img, entry);
     var slot = link.querySelector(".peel-bottom");
+    var t0 = startTime(peel, entry);
+    peel.setTimeAlongPath(t0);
+    slot.style.opacity = 0;
     var start = performance.now();
 
     function frame(now) {
       var t = Math.min((now - start) / DURATION, 1);
-      var p = easeInOut(t);
-      peel.setTimeAlongPath(p);
+      var p = easeOut(t);
+      peel.setTimeAlongPath(t0 + (1 - t0) * p);
       slot.style.opacity = Math.min(1, p * 4);
       if (t < 1) {
         requestAnimationFrame(frame);
