@@ -7,7 +7,7 @@ css: album.css
 ::: {.hero-band}
 ::: {.fg-container}
 
-# Matteo Figini {.hero-name}
+# yo, I'm Matteo Figini {.hero-name}
 
 ::: {.intro}
 I’m primarily focused on ML systems and data-informed methods, with a particular interest in understanding model behavior.<br>
