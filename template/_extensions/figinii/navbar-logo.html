@@ -1,0 +1,7 @@
+<script>
+  // Navbar logo: shown as an image only, not a link.
+  document.querySelectorAll(".navbar-brand").forEach(function (brand) {
+    brand.removeAttribute("href");
+    brand.removeAttribute("tabindex");
+  });
+</script>

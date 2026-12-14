@@ -107,6 +107,44 @@ a {
     color: $fg-ink;
   }
 
+  // Logo: not a link (navbar-logo.html removes its href).
+  .navbar-brand {
+    pointer-events: none;
+    cursor: default;
+  }
+
+  // Desktop: Home first, then the logo, both vertically centered. The collapse wrapper is
+  // flattened so its menus and the logo share one flex row that can be reordered.
+  @media (min-width: 992px) {
+    .navbar-container {
+      align-items: center;
+    }
+
+    .navbar-collapse {
+      display: contents !important;
+    }
+
+    .navbar-nav.me-auto {
+      order: 1;
+      margin-right: 0 !important;
+    }
+
+    .navbar-brand-container {
+      order: 2;
+      margin: 0 auto 0 1rem !important;
+      display: flex;
+      align-items: center;
+    }
+
+    .navbar-nav.ms-auto {
+      order: 3;
+    }
+
+    .quarto-navbar-tools {
+      order: 4;
+    }
+  }
+
   // Logo: the project sticker, with the album's white die-cut border.
   .navbar-brand .navbar-logo {
     max-height: 44px;

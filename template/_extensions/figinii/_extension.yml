@@ -8,5 +8,6 @@ contributes:
       theme: [default, figinii.scss]
       toc: false
       title-block-banner: true
+      include-after-body: navbar-logo.html
       shortcodes:
         - sticker.lua
