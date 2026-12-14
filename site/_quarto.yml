@@ -1,0 +1,14 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "figinii"
+  site-url: https://figinii.github.io
+  llms-txt: true
+
+execute:
+  freeze: auto
+
+format:
+  figinii-html: default

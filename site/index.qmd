@@ -1,0 +1,43 @@
+---
+title: "TODO: name"
+page-layout: custom
+css: album.css
+---
+
+::: {.hero-band}
+::: {.fg-container}
+
+# Matteo Figini {.hero-name}
+
+::: {.intro}
+I’m primarily focused on ML systems and data-informed methods, with a particular interest in understanding model behavior.<br>
+I also have a background in software engineering and high-performance computing.
+
+Connect with me on [LinkedIn](https://www.linkedin.com/in/figinii/), check out my code on [GitHub](https://github.com/figinii), or drop me a line at [matteo.figini.02@gmail.com](mailto:matteo.figini@gmail.com)
+:::
+
+:::
+:::
+
+::: {.album-band}
+::: {.fg-container}
+
+::: {.album-header}
+[Projects]{.album-title} [00 / 00 collected]{.album-count}
+:::
+
+<!--
+One sticker per project, in album order:
+  {{< sticker image="stickers/<repo>.png" title="Project title" href="https://figinii.github.io/<repo>/" >}}
+A bare {{< sticker >}} is a "Coming soon" placeholder.
+-->
+::: {.album-grid}
+{{< sticker image="stickers/disentangling.webp" title="Disentangling Emotion from Situation in LLMs" href="https://figinii.github.io/thesis/" >}}
+
+{{< sticker >}}
+
+{{< sticker >}}
+:::
+
+:::
+:::
