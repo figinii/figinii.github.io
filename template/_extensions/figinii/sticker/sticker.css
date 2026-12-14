@@ -1,0 +1,279 @@
+/* Projects grid: header, grid, image stickers and placeholder slots. */
+
+.album-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 32px;
+}
+
+.album-header > p,
+.album-grid > p {
+  display: contents;
+}
+
+.album-title,
+.album-count {
+  font-family: var(--fg-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.album-title {
+  color: var(--fg-muted);
+  text-transform: uppercase;
+}
+
+.album-count {
+  color: var(--fg-ink);
+}
+
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 36px 28px;
+  align-items: center;
+  justify-items: center;
+}
+
+@media (max-width: 640px) {
+  .album-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px 12px;
+  }
+
+  .album-grid .sticker {
+    zoom: 0.82;
+  }
+}
+
+/* Shared: lift on hover. The tilt (--tilt, random per render from the shortcode) rotates only the
+   image or the placeholder shape, so titles stay level. */
+.sticker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  color: var(--fg-ink);
+  font-weight: 400;
+  text-decoration: none;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+              filter 260ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.2s ease, color 0.2s ease;
+}
+
+a.sticker:hover,
+a.sticker:focus-visible {
+  color: var(--fg-ink);
+  transform: translateY(-8px) scale(1.05);
+  z-index: 5;
+}
+
+a.sticker:focus-visible {
+  outline: 3px solid var(--fg-ink);
+  outline-offset: 8px;
+  border-radius: 12px;
+}
+
+/* Image sticker. The tilt rotates the image only. */
+.sticker-collected .sticker-img,
+.sticker-placeholder {
+  transform: rotate(var(--tilt, 0deg));
+}
+
+a.sticker-collected:hover .sticker-img,
+a.sticker-collected:focus-visible .sticker-img {
+  transform: rotate(0deg);
+}
+
+/* Every image gets a white die-cut border that follows its transparent outline (zero-blur
+   drop-shadows), then the lift shadow. Hover adds a black outline outside the white one.
+   Both states list the same number of shadows, so the filter transitions smoothly. */
+.sticker-collected .sticker-img {
+  --sticker-border: #ffffff;
+  --sticker-outline: transparent;
+  filter: drop-shadow(3px 0 0 var(--sticker-border)) drop-shadow(-3px 0 0 var(--sticker-border))
+          drop-shadow(0 3px 0 var(--sticker-border)) drop-shadow(0 -3px 0 var(--sticker-border))
+          drop-shadow(2px 0 0 var(--sticker-outline)) drop-shadow(-2px 0 0 var(--sticker-outline))
+          drop-shadow(0 2px 0 var(--sticker-outline)) drop-shadow(0 -2px 0 var(--sticker-outline))
+          drop-shadow(0 5px 0 rgba(17, 17, 17, 0.14))
+          drop-shadow(0 12px 20px rgba(17, 17, 17, 0.12));
+  transition: filter 260ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a.sticker-collected:hover .sticker-img,
+a.sticker-collected:focus-visible .sticker-img {
+  --sticker-outline: #111111;
+  filter: drop-shadow(3px 0 0 var(--sticker-border)) drop-shadow(-3px 0 0 var(--sticker-border))
+          drop-shadow(0 3px 0 var(--sticker-border)) drop-shadow(0 -3px 0 var(--sticker-border))
+          drop-shadow(2px 0 0 var(--sticker-outline)) drop-shadow(-2px 0 0 var(--sticker-outline))
+          drop-shadow(0 2px 0 var(--sticker-outline)) drop-shadow(0 -2px 0 var(--sticker-outline))
+          drop-shadow(0 10px 0 rgba(17, 17, 17, 0.12))
+          drop-shadow(0 22px 32px rgba(17, 17, 17, 0.16));
+}
+
+.sticker-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 210px;
+  max-height: 180px;
+}
+
+/* Click: peel the sticker off (sticker.js + Peel.js). Base layer rules from peel-js/src/peel.css
+   (MIT). The backing and the fold shadows take the sticker's silhouette through a mask. */
+.peel {
+  position: relative;
+  opacity: 0;
+}
+
+.peel-ready {
+  opacity: 1;
+}
+
+.peel-svg-clip-element {
+  position: absolute;
+  top: -10000px;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.peel-layer {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  transform-origin: top left;
+}
+
+.sticker-peel {
+  display: block;
+}
+
+.is-peeling .sticker-img,
+.sticker-peel .sticker-img {
+  transform: none;
+  transition: none;
+}
+
+/* While peeling, the image keeps only its white border; the lift shadows would be cut by the
+   fold line. */
+.sticker-peel .sticker-img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  filter: drop-shadow(3px 0 0 #ffffff) drop-shadow(-3px 0 0 #ffffff)
+          drop-shadow(0 3px 0 #ffffff) drop-shadow(0 -3px 0 #ffffff);
+}
+
+/* Backing: black texture. Its rim matches the sticker's white border width. */
+.sticker-peel .peel-back {
+  filter: drop-shadow(3px 0 0 #111111) drop-shadow(-3px 0 0 #111111)
+          drop-shadow(0 3px 0 #111111) drop-shadow(0 -3px 0 #111111);
+}
+
+.sticker-backing,
+.sticker-slot-fill,
+.sticker-peel .peel-back-reflection,
+.sticker-peel .peel-bottom-shadow {
+  -webkit-mask: var(--sticker-src) center / 100% 100% no-repeat;
+  mask: var(--sticker-src) center / 100% 100% no-repeat;
+}
+
+.sticker-backing,
+.sticker-slot-fill {
+  position: absolute;
+  inset: 0;
+}
+
+/* Empty slot left behind: the "Coming soon" placeholder look, in the image's shape. */
+.sticker-slot {
+  position: absolute;
+  overflow: visible;
+}
+
+.sticker-slot path {
+  fill: rgba(17, 17, 17, 0.03);
+  stroke: #b8ab90;
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  stroke-linejoin: round;
+}
+
+.sticker-slot-fill {
+  background: rgba(17, 17, 17, 0.06);
+}
+
+.sticker-backing {
+  background-color: #111111;
+  background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 5px),
+                    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 5px);
+}
+
+.sticker-title {
+  font-family: var(--fg-font-display);
+  font-weight: var(--fg-font-display-weight);
+  font-size: 17px;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+  max-width: 200px;
+}
+
+/* Placeholder slots: dashed outline in one of four shapes. */
+.sticker-placeholder {
+  padding: 18px;
+  border: 2px dashed #b8ab90;
+  background: rgba(17, 17, 17, 0.03);
+  color: var(--fg-muted);
+}
+
+/* Non-link placeholders: keep the arrow cursor over the label text. */
+span.sticker-placeholder {
+  cursor: default;
+  user-select: none;
+}
+
+a.sticker-placeholder:hover,
+a.sticker-placeholder:focus-visible {
+  border-color: var(--fg-ink);
+}
+
+.slot-label {
+  font-family: var(--fg-font-display);
+  font-weight: var(--fg-font-display-weight);
+  font-size: 17px;
+  letter-spacing: 0.03em;
+}
+
+.slot-arch {
+  width: 164px;
+  height: 186px;
+  border-radius: 999px 999px 18px 18px;
+}
+
+.slot-badge {
+  width: 170px;
+  height: 170px;
+  border-radius: 36px;
+}
+
+.slot-circle {
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+}
+
+.slot-pill {
+  width: 200px;
+  height: 118px;
+  border-radius: 999px;
+}

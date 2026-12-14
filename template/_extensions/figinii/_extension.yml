@@ -1,0 +1,12 @@
+title: figinii
+author: Matteo Figini
+version: 0.2.0
+quarto-required: ">=1.11.0"
+contributes:
+  formats:
+    html:
+      theme: [default, figinii.scss]
+      toc: false
+      title-block-banner: true
+      shortcodes:
+        - sticker.lua
