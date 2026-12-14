@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
 // link. Back navigation restores the sticker. The outline is traced ahead of time, when the
 // page is idle and again on hover, so the peel starts on the click itself.
 (function () {
-  var DURATION = 1000;
+  var DURATION = 680;
   var RIM = 2;
   var PAD = 6;
   var cache = new WeakMap();

@@ -2,7 +2,7 @@
 
 # figinii
 
-# Matteo Figini
+# yo, I’m Matteo Figini
 
 I’m primarily focused on ML systems and data-informed methods, with a particular interest in understanding model behavior.\
 I also have a background in software engineering and high-performance computing.
