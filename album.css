@@ -1,0 +1,64 @@
+/* Homepage: hero band and album band. Colors and fonts come from the figinii extension. */
+
+/* The hero shows the name; hide Quarto's own title header on this page. */
+#title-block-header {
+  display: none;
+}
+
+.fg-container {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* ── Hero: dotted paper down to the divider ── */
+/* #quarto-content prefix: beats Quarto's `#quarto-content > * { padding-top }`. */
+#quarto-content > .hero-band {
+  background-color: var(--fg-paper);
+  background-image: radial-gradient(var(--fg-dot) 1.2px, transparent 1.2px);
+  background-size: 20px 20px;
+  padding: 48px 15% 40px;
+  border-bottom: 1.5px solid var(--fg-border);
+}
+
+/* Hero text spans the middle 70% of the page (15% empty on each side). */
+.hero-band > .fg-container,
+.hero-band .intro {
+  max-width: none;
+}
+
+@media (max-width: 640px) {
+  #quarto-content > .hero-band {
+    padding: 48px 24px 40px;
+  }
+}
+
+.hero-band h1.hero-name {
+  font-family: var(--fg-font-display);
+  font-size: clamp(2.4rem, 8vw, 2.9rem);
+  font-weight: var(--fg-font-display-weight);
+  letter-spacing: 0.02em;
+  line-height: 1;
+  margin: 0 0 18px;
+  color: var(--fg-accent);
+  border: none;
+}
+
+.hero-band .intro {
+  font-size: 1rem;
+  color: var(--fg-ink);
+}
+
+.hero-band .intro p {
+  margin-bottom: 14px;
+}
+
+.hero-band .intro strong {
+  color: var(--fg-accent);
+  font-weight: 600;
+}
+
+/* ── Album band ── */
+#quarto-content > .album-band {
+  background-color: var(--fg-paper);
+  padding: 32px 24px 100px;
+}
