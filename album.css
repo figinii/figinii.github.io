@@ -60,5 +60,48 @@
 /* ── Album band ── */
 #quarto-content > .album-band {
   background-color: var(--fg-paper);
-  padding: 32px 24px 100px;
+  padding: 32px 24px 8px;
+}
+
+/* Closing line: sits at the bottom of the window when the page is shorter than it, otherwise
+   right after the album. The page, content and album band stretch to fill the window height. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+#quarto-content {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+#quarto-content > .album-band {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.album-band > .fg-container {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.thanks {
+  margin-top: auto;
+  padding-top: 72px;
+  text-align: center;
+  font-family: var(--fg-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--fg-muted);
+}
+
+.thanks p {
+  margin: 0;
 }
