@@ -1,10 +1,10 @@
-// Fills every `.album-count` with "<collected> / <total> collected".
+// Fills every `.album-count` with "<collected>/<total>".
 document.addEventListener("DOMContentLoaded", function () {
   var pad = function (n) { return String(n).padStart(2, "0"); };
   var total = document.querySelectorAll(".sticker").length;
   var collected = document.querySelectorAll(".sticker-collected").length;
   document.querySelectorAll(".album-count").forEach(function (el) {
-    el.textContent = pad(collected) + " / " + pad(total) + " collected";
+    el.textContent = pad(collected) + "/" + pad(total);
   });
 });
 

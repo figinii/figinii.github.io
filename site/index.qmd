@@ -23,7 +23,7 @@ Connect with me on [LinkedIn](https://www.linkedin.com/in/figinii/), check out m
 ::: {.fg-container}
 
 ::: {.album-header}
-[Projects]{.album-title} [00 / 00 collected]{.album-count}
+[Projects]{.album-title} [00/00]{.album-count}
 :::
 
 <!--
@@ -37,6 +37,10 @@ A bare {{< sticker >}} is a "Coming soon" placeholder.
 {{< sticker >}}
 
 {{< sticker >}}
+:::
+
+::: {.thanks}
+thank you for your indulgence
 :::
 
 :::

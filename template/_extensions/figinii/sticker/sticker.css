@@ -26,7 +26,7 @@
 }
 
 .album-count {
-  color: var(--fg-ink);
+  color: var(--fg-muted);
 }
 
 .album-grid {
